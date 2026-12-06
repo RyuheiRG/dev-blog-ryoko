@@ -1,7 +1,7 @@
 # Ryoko
 
 Sitio personal de **Ricardo Reyes Gómez (Ryoko / RyuheiRG)**: landing, bitácora y portafolio.
-Frontend estático en Astro que hoy consume mocks con la misma forma que la Content API de FastAPI.
+Frontend estático en Astro que consume la Content API de FastAPI en build time, con mocks como fallback para desarrollo.
 
 - Sitio objetivo: `https://ryuheirg.dev` (dominio aún no comprado).
 - Idioma: español `es-MX`.
@@ -42,29 +42,41 @@ La documentación de producto, diseño, contrato y arquitectura vive en [`docs/`
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env` para desarrollo local.
+Copia `.env.example` a `.env` para desarrollo local. El archivo `.env` está ignorado por Git.
 
-| Variable            | Uso                                                                 |
-| ------------------- | ------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL`   | URL canónica del sitio. Default: `https://ryuheirg.dev`.            |
-| `CMS_USE_MOCKS`     | `true` usa `src/data/mock/*` sin llamar a la API.                   |
-| `CMS_API_URL`       | Base de la Content API cuando los mocks están apagados.             |
-| `CMS_API_TOKEN`     | Token público de lectura para el build. Nunca se expone al cliente. |
-| `CMS_PREVIEW_TOKEN` | Token opcional para builds de preview con drafts.                   |
-| `METRICS_API_URL`   | Endpoint de métricas. Si está vacío, no se envía analítica.         |
-| `METRICS_SITE_KEY`  | Clave pública del sitio para métricas. No permite leer datos.       |
-| `METRICS_DEBUG`     | `true` imprime eventos de métricas en consola.                      |
-| `GITHUB_TOKEN`      | Token opcional para el script de datos de GitHub.                   |
+| Variable            | Uso                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `PUBLIC_SITE_URL`   | URL canónica del sitio. Default: `https://ryuheirg.dev`.                               |
+| `CMS_USE_MOCKS`     | `false` consume la Content API real; `true` usa `src/data/mock/*` como fallback local. |
+| `CMS_API_URL`       | Base de la Content API. Local: `http://localhost:8000`.                                |
+| `CMS_API_TOKEN`     | Token público de lectura para el build. Nunca se expone al cliente.                    |
+| `CMS_PREVIEW_TOKEN` | Token opcional para builds de preview con drafts (v1.1).                               |
+| `METRICS_API_URL`   | Endpoint GraphQL de métricas. Local: `http://localhost:8002/graphql`.                  |
+| `METRICS_SITE_KEY`  | Clave pública del sitio para métricas. No permite leer datos. Local: `dev-site-key`.   |
+| `METRICS_DEBUG`     | `true` imprime errores de métricas en consola.                                         |
+| `GITHUB_TOKEN`      | Token opcional para el script de datos de GitHub.                                      |
 
-En Vercel, `CMS_USE_MOCKS=true` está bloqueado cuando `VERCEL_ENV=production`: el build falla en lugar de publicar contenido de ejemplo.
+La Content API se consume en build; las métricas se envían desde el navegador. `CMS_API_TOKEN` y `CMS_PREVIEW_TOKEN` nunca llegan al HTML.
+
+### Desarrollo con el CMS local
+
+1. Levanta el stack de `ryoko-platform` con `docker compose up -d`. Content API queda en `:8000`, Metrics API en `:8002` y el admin en `:8080`.
+2. Usa los valores locales de `.env.example`: `CMS_USE_MOCKS=false`, `CMS_API_URL=http://localhost:8000` y el token público configurado en el CMS.
+3. Ejecuta `pnpm dev` o `pnpm build`. El cliente valida cada respuesta con Zod antes de renderizar.
+4. Si el CMS no está disponible, vuelve a `CMS_USE_MOCKS=true` para trabajar con los mocks.
+
+El CMS devuelve las portadas como URLs absolutas (`MEDIA_PUBLIC_BASE_URL`); en local apuntan a `http://localhost:8000/media`. En producción esa variable debe ser una URL pública HTTPS o las imágenes no cargarán.
+
+Mientras el CMS no esté desplegado, `CMS_USE_MOCKS=true` en Production genera el sitio con mocks y emite un warning. No es el modo recomendado para el dominio final.
 
 ## Contenido y placeholders
 
 - Los mocks viven en `src/data/mock/`; los textos largos, en `src/data/mock/posts/` y `src/data/mock/projects/`.
+- Con `CMS_USE_MOCKS=false`, el contenido viene de la Content API. El seed del CMS replica los mocks.
 - Frame-Data-Bayes todavía no tiene capturas. Su portada es tipográfica y muestra el aviso **Sin imagen todavía**.
 - El correo público es un placeholder: `hola@ryuheirg.dev`.
 - El dominio es configurable con `PUBLIC_SITE_URL`; no está comprado.
-- Las imágenes locales se mapean por UUID en `src/lib/images.ts`. Si cambias un ID de media, actualiza ese mapa para no perder la optimización de Astro.
+- Las imágenes locales se mapean por UUID en `src/lib/images.ts`. Las portadas nuevas del CMS se sirven por URL remota como `<img>` y no pasan por la optimización de Astro.
 
 ## Estructura
 
@@ -102,9 +114,10 @@ docs/             # producto, diseño, contrato, arquitectura
 1. Conecta el repo a Vercel.
 2. Build command: `pnpm build`.
 3. Output directory: `dist`.
-4. Define `PUBLIC_SITE_URL` y, cuando exista, `CMS_API_URL` + `CMS_API_TOKEN`.
-5. Deja `CMS_USE_MOCKS` sin definir (o en `false`) para producción.
+4. Define `PUBLIC_SITE_URL`, `CMS_API_URL`, `CMS_API_TOKEN`, `CMS_USE_MOCKS=false`, `METRICS_API_URL` y `METRICS_SITE_KEY`.
+5. En el CMS, configura `MEDIA_PUBLIC_BASE_URL` con una URL pública y agrega `https://ryuheirg.dev` a `CORS_ORIGINS` de Metrics API.
+6. No configures `CMS_USE_MOCKS=true` en el dominio final.
 
 ## Estado
 
-Implementación del frontend contra mocks terminada. Pendientes: las tres APIs del CMS, el panel de administración en `cms.ryuheirg.dev`, dominio, correo definitivo, capturas de Frame-Data-Bayes y retrato en mayor resolución.
+Integración local con la Content API validada: el build consume posts, proyectos, tags, landing y settings del CMS real, y el navegador envía métricas a la Metrics API. Pendientes: desplegar las APIs y apuntar `CMS_API_URL` a producción, dominio, correo definitivo, capturas de Frame-Data-Bayes, retrato en mayor resolución y generación de páginas de redirect.

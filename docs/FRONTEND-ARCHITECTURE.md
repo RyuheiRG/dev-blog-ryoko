@@ -145,8 +145,9 @@ GitHub API ──fetch──▶ cache ──────────┘
 Reglas:
 
 - **Build time only.** El navegador nunca llama a la Content API.
-- Si `CMS_USE_MOCKS=true`, el cliente devuelve los datos de `src/data/mock/`.
-- Si `CMS_USE_MOCKS=true` y el entorno es producción, el build se completa con un warning y sirve los mocks. Es una excepción temporal mientras el CMS no está desplegado (ver §15); al integrar la Content API debe configurarse `CMS_USE_MOCKS=false`.
+- Si `CMS_USE_MOCKS=true`, el cliente devuelve los datos de `src/data/mock/`. Es el fallback para trabajar sin el stack del CMS.
+- Si `CMS_USE_MOCKS=false`, el cliente consulta `/v1/public/*` y valida cada respuesta con Zod.
+- Si `CMS_USE_MOCKS=true` y el entorno es producción, el build se completa con un warning y sirve los mocks. Es una excepción temporal mientras el CMS no está desplegado (ver §15); producción debe configurar `CMS_USE_MOCKS=false`.
 - Si la API falla en producción, el build falla y Vercel mantiene el deploy anterior.
 - Los errores de validación Zod deben ser claros: indicar endpoint, campo y valor recibido.
 - No hacer `fetch` dentro de componentes de UI; solo en `lib/cms/queries.ts`.
@@ -479,10 +480,10 @@ Genera:
 ## 8. Imágenes
 
 - `astro:assets` para imágenes locales.
-- Para imágenes remotas del CMS:
-  - Configurar `image.domains` con `media.ryuheirg.dev`.
-  - Usar `<Image src={url} width height format="avif" />` si Astro lo soporta para remotas; si no, descargar en build a `src/assets/generated/` con un script.
-- Recomendación robusta: script `scripts/download-media.ts` que descarga covers a `src/assets/generated/` durante el build y genera un manifest. Así Astro optimiza localmente.
+- Las imágenes del seed del CMS reutilizan los assets locales por UUID mediante `src/lib/images.ts`, así que conservan la optimización.
+- Las portadas nuevas del CMS se sirven con `media.url` y `SmartImage` las renderiza como `<img>` con `width`, `height`, `loading` y `decoding`. No pasan por `astro:assets` ni generan `srcset`.
+- En producción, `MEDIA_PUBLIC_BASE_URL` del CMS debe ser una URL pública HTTPS; de lo contrario el HTML del build apunta a `localhost`.
+- Pendiente de optimización: configurar `image.remotePatterns` con el host de media y usar `<Image>` para remotas, o descargar las portadas en build a `src/assets/generated/` con un manifest.
 - `width` y `height` obligatorios.
 - `sizes` para responsive.
 - `loading="lazy"` excepto hero y cover above-the-fold.
@@ -649,7 +650,8 @@ GITHUB_TOKEN=
 
 - `.env` en `.gitignore`.
 - En Vercel, configurar por entorno. Las variables llegan al build como `process.env`, no desde `.env`.
-- `CMS_USE_MOCKS=true` en local. En Vercel se permite temporalmente en Preview y Production mientras el CMS no esté desplegado; el build emite un warning. Al integrar la Content API, configurar `CMS_API_URL`, `CMS_API_TOKEN` y `CMS_USE_MOCKS=false`.
+- Para desarrollo local, `CMS_USE_MOCKS=false`, `CMS_API_URL=http://localhost:8000` y `METRICS_API_URL=http://localhost:8002/graphql` apuntan al stack de `ryoko-platform`.
+- `CMS_USE_MOCKS=true` es el fallback cuando el CMS no está disponible. En Vercel se permite temporalmente en Preview y Production, pero emite un warning; el dominio final debe usar la Content API real con `CMS_USE_MOCKS=false`.
 - Los flags (`CMS_USE_MOCKS`, `METRICS_DEBUG`) se leen con `isEnvFlagEnabled` porque Astro inlinea `true`/`false` de `process.env` como booleanos, no como strings.
 
 ## 16. Build y deploy
@@ -664,7 +666,8 @@ GITHUB_TOKEN=
 - Dominio: `ryuheirg.dev` y `www` redirigido.
 - Deploy Hook para el webhook.
 - Preview deployments para ramas.
-- Variables en Vercel: `PUBLIC_SITE_URL` y, mientras el CMS no exista, `CMS_USE_MOCKS=true`. No se commitea `.env`.
+- Variables en Vercel: `PUBLIC_SITE_URL`, `CMS_API_URL`, `CMS_API_TOKEN`, `CMS_USE_MOCKS=false`, `METRICS_API_URL` y `METRICS_SITE_KEY`. No se commitea `.env`.
+- En el CMS, `MEDIA_PUBLIC_BASE_URL` debe ser una URL pública HTTPS y `CORS_ORIGINS` de Metrics API debe incluir el dominio del sitio.
 
 ### Flujo
 

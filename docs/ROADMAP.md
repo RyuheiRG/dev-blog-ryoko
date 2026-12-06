@@ -455,10 +455,10 @@ Conectar frontend y CMS, desplegar en el dominio y validar el flujo completo.
 
 - [ ] Apuntar `CMS_API_URL` a producción.
 - [ ] Configurar `CMS_API_TOKEN` en Vercel.
-- [ ] Validar todos los schemas contra la API real.
-- [ ] Corregir diferencias de contrato.
+- [x] Validar todos los schemas contra la API real.
+- [x] Corregir diferencias de contrato.
 - [ ] Configurar `METRICS_API_URL` y `METRICS_SITE_KEY`.
-- [ ] Implementar analytics en el frontend.
+- [x] Implementar analytics en el frontend.
 - [ ] Validar eventos en el dashboard.
 - [ ] Configurar Deploy Hook.
 - [ ] Probar publicación end-to-end.
@@ -470,6 +470,8 @@ Conectar frontend y CMS, desplegar en el dominio y validar el flujo completo.
 - [ ] Configurar backups.
 - [ ] Configurar monitoreo de errores.
 - [ ] Revisar logs.
+
+> Estado local: schemas validados contra `ryoko-platform` (Content API en `:8000`), analytics implementado y CORS de Metrics API verificado. Los pendientes de esta fase son de despliegue y del flujo completo del CMS.
 
 ### Entregables
 
