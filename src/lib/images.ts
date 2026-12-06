@@ -9,19 +9,23 @@ import cppIcon from "@/assets/icons/tech/CPlusPlus.png";
 import cssIcon from "@/assets/icons/tech/CSS3.png";
 import dockerIcon from "@/assets/icons/tech/Docker.png";
 import expressIcon from "@/assets/icons/tech/Express.png";
+import fastapiIcon from "@/assets/icons/tech/FastAPI.png";
 import figmaIcon from "@/assets/icons/tech/Figma.png";
 import gitIcon from "@/assets/icons/tech/Git.png";
 import htmlIcon from "@/assets/icons/tech/HTML5.png";
 import javascriptIcon from "@/assets/icons/tech/JavaScript.png";
 import jestIcon from "@/assets/icons/tech/Jest.png";
+import kotlinIcon from "@/assets/icons/tech/Kotlin.png";
 import linuxIcon from "@/assets/icons/tech/Linux.png";
 import mysqlIcon from "@/assets/icons/tech/MySQL.png";
 import nginxIcon from "@/assets/icons/tech/NGINX.png";
 import nodeIcon from "@/assets/icons/tech/Node.js.png";
+import postgresqlIcon from "@/assets/icons/tech/Postgresql.png";
 import postmanIcon from "@/assets/icons/tech/Postman.png";
 import pythonIcon from "@/assets/icons/tech/Python.png";
 import reactIcon from "@/assets/icons/tech/React.png";
 import redisIcon from "@/assets/icons/tech/Redis.png";
+import sqlIcon from "@/assets/icons/tech/SQL.png";
 import tailwindIcon from "@/assets/icons/tech/TailwindCSS.png";
 import typescriptIcon from "@/assets/icons/tech/TypeScript.png";
 import ubuntuIcon from "@/assets/icons/tech/Ubuntu.png";
@@ -45,19 +49,23 @@ export const techIcons: Record<string, ImageMetadata> = {
   css3: cssIcon,
   docker: dockerIcon,
   express: expressIcon,
+  fastapi: fastapiIcon,
   figma: figmaIcon,
   git: gitIcon,
   html5: htmlIcon,
   javascript: javascriptIcon,
   jest: jestIcon,
+  kotlin: kotlinIcon,
   linux: linuxIcon,
   mysql: mysqlIcon,
   nginx: nginxIcon,
   node: nodeIcon,
+  postgresql: postgresqlIcon,
   postman: postmanIcon,
   python: pythonIcon,
   react: reactIcon,
   redis: redisIcon,
+  sql: sqlIcon,
   tailwind: tailwindIcon,
   typescript: typescriptIcon,
   ubuntu: ubuntuIcon,
