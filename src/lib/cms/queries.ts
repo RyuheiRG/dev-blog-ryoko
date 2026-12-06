@@ -26,6 +26,12 @@ import { mockSiteSettings } from "@/data/mock/site";
 import { mockTags } from "@/data/mock/tags";
 import { CmsError, cmsFetch, isMockMode } from "./client";
 
+// Cada producto tiene su propio sitio en el CMS: landing, proyectos, posts y
+// ajustes se resuelven desde el slug `blog` para no depender de la landing.
+const SITE_SLUG = "blog";
+
+const sitePath = (path: string) => `/v1/public/sites/${SITE_SLUG}${path}`;
+
 const MetaSchema = z.object({
   page: z.number().int().positive(),
   limit: z.number().int().positive(),
@@ -117,7 +123,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   if (isMockMode()) {
     return SiteSettingsSchema.parse(mockSiteSettings);
   }
-  const response = await cmsFetch<unknown>({ path: "/v1/public/site" });
+  const response = await cmsFetch<unknown>({ path: sitePath("/site") });
   return SiteResponseSchema.parse(response).data;
 }
 
@@ -125,7 +131,7 @@ export async function getLanding(): Promise<Landing> {
   if (isMockMode()) {
     return LandingSchema.parse(mockLanding);
   }
-  const response = await cmsFetch<unknown>({ path: "/v1/public/landing" });
+  const response = await cmsFetch<unknown>({ path: sitePath("/landing") });
   return LandingResponseSchema.parse(response).data;
 }
 
@@ -144,7 +150,7 @@ export async function getPosts(params: PostQuery = {}): Promise<Paginated<PostSu
   }
 
   const response = await cmsFetch<unknown>({
-    path: "/v1/public/posts",
+    path: sitePath("/posts"),
     query: { page, limit, tag, featured },
   });
   return PaginatedPostsSchema.parse(response);
@@ -180,7 +186,7 @@ export async function getPostBySlug(slug: string): Promise<Post> {
     return PostSchema.parse(post);
   }
 
-  const response = await cmsFetch<unknown>({ path: `/v1/public/posts/${slug}` });
+  const response = await cmsFetch<unknown>({ path: sitePath(`/posts/${slug}`) });
   return PostResponseSchema.parse(response).data;
 }
 
@@ -204,7 +210,7 @@ export async function getRelatedPosts(slug: string, limit = 3): Promise<PostSumm
   }
 
   const response = await cmsFetch<unknown>({
-    path: `/v1/public/posts/${slug}/related`,
+    path: sitePath(`/posts/${slug}/related`),
     query: { limit },
   });
   return RelatedResponseSchema.parse(response).data;
@@ -222,7 +228,7 @@ export async function getProjects(params: ProjectQuery = {}): Promise<Paginated<
   }
 
   const response = await cmsFetch<unknown>({
-    path: "/v1/public/projects",
+    path: sitePath("/projects"),
     query: { page, limit, featured },
   });
   return PaginatedProjectsSchema.parse(response);
@@ -258,7 +264,9 @@ export async function getProjectBySlug(slug: string): Promise<Project> {
     return ProjectSchema.parse(project);
   }
 
-  const response = await cmsFetch<unknown>({ path: `/v1/public/projects/${slug}` });
+  const response = await cmsFetch<unknown>({
+    path: sitePath(`/projects/${slug}`),
+  });
   return ProjectResponseSchema.parse(response).data;
 }
 
@@ -266,7 +274,7 @@ export async function getTags(): Promise<Tag[]> {
   if (isMockMode()) {
     return countTags();
   }
-  const response = await cmsFetch<unknown>({ path: "/v1/public/tags" });
+  const response = await cmsFetch<unknown>({ path: sitePath("/tags") });
   return TagsResponseSchema.parse(response).data;
 }
 
@@ -282,7 +290,7 @@ export async function getTagBySlug(slug: string): Promise<{ tag: Tag; posts: Pos
     return { tag, posts };
   }
 
-  const response = await cmsFetch<unknown>({ path: `/v1/public/tags/${slug}` });
+  const response = await cmsFetch<unknown>({ path: sitePath(`/tags/${slug}`) });
   return TagResponseSchema.parse(response).data;
 }
 
@@ -290,7 +298,7 @@ export async function getRedirects(): Promise<Redirect[]> {
   if (isMockMode()) {
     return [];
   }
-  const response = await cmsFetch<unknown>({ path: "/v1/public/redirects" });
+  const response = await cmsFetch<unknown>({ path: sitePath("/redirects") });
   return RedirectsResponseSchema.parse(response).data;
 }
 
